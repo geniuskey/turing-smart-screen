@@ -5,6 +5,7 @@ import IOKit
 struct Config: Decodable {
     struct Entry: Decodable { let id: String, label: String? }
     var title: String?
+    var language: String?  // "en" or "ko"; nil follows the system
     var usageURL: String?  // no URL: the AI section is hidden
     var accounts: [Entry]?  // which accounts to show, in this order; nil shows all
 

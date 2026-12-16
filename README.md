@@ -1,58 +1,63 @@
-# Turing Smart Screen 대시보드
+# Turing Smart Screen dashboard
 
-3.5" USB-C 디스플레이(Turing / UsbMonitor, Rev. A, 320×480)에 Mac 상태와 AI 계정 사용량을 보여주는 가벼운 Swift 프로그램입니다. 외부 라이브러리 없이 메모리 10MB 안팎으로 동작합니다(센서를 읽는 macmon 제외).
+[한국어](README.ko.md) · [Website and live demo](https://pages.euiyun.com/turing-smart-screen/)
 
-<img src="docs/screenshot.png" width="320" alt="대시보드 화면: 위쪽은 CPU·GPU·전력·메모리·디스크·네트워크, 아래쪽은 AI 계정 8개의 사용률">
+A small Swift app that shows your Mac's status, and optionally your AI account usage, on a 3.5" USB-C display (Turing / UsbMonitor, revision A, 320×480). It has no third-party packages and uses about 8 MB of memory, not counting [macmon](https://github.com/vladkens/macmon), which reads the sensors.
 
-(`--demo 8`로 만든 가짜 데이터입니다.)
+<img src="docs/screenshot.png" width="320" alt="The dashboard: CPU, GPU, power, memory, disk and network on top, and the usage of eight AI accounts below">
 
-| 영역 | 내용 |
+(Made-up data from `--demo 8`.)
+
+| Area | What it shows |
 |---|---|
-| CPU | 사용률, 온도, 코어별 사용률, 60초 추이, CPU를 가장 많이 쓰는 앱 |
-| 카드 6개 | GPU, 전력, 메모리, 디스크, 네트워크 받기/보내기 |
-| AI 사용% (선택) | 계정별 5시간·주간 사용률과 마지막 수집 시각, 최대 16개 |
+| CPU | Use, temperature, a bar per core, the last 60 seconds, and the app using the most CPU |
+| Six tiles | GPU, power, memory, disk, download and upload |
+| AI used % (optional) | 5-hour and weekly use per account, up to 16, and when it was last collected |
 
-계정 수에 따라 배치가 자동으로 바뀝니다. AI 사용량을 쓰지 않으면 Mac 상태가 화면 전체를 채웁니다.
+The layout adapts to the number of accounts. Without AI usage, the Mac part fills the screen.
 
-## 준비물
+## Requirements
 
-- Apple Silicon Mac, macOS 13 이상
+- A Mac with Apple silicon and macOS 13 or later
 - Swift: `xcode-select --install`
-- [macmon](https://github.com/vladkens/macmon): `brew install macmon` (0.8.2에서 확인)
+- macmon: `brew install macmon` (tested with 0.8.2)
 
-Mac Studio(M4 Max)와 USB 시리얼 `USB35INCHIPSV2` 디스플레이에서 확인했습니다.
+Tested on a Mac Studio (M4 Max) with a display whose USB serial number is `USB35INCHIPSV2`.
 
-## 설치
+## Install
 
 ```sh
+git clone https://github.com/geniuskey/turing-smart-screen
+cd turing-smart-screen
 ./install.sh
 ```
 
-빌드하고 LaunchAgent를 등록합니다. 로그인할 때 자동으로 시작되고, 비정상 종료되면 다시 시작됩니다. 코드나 plist를 고쳤을 때, 저장소 폴더를 옮겼을 때도 다시 실행하면 됩니다. 실행 파일이 `.build/`에 있으므로 이 폴더를 지우면 다시 설치해야 합니다.
+This builds the app and registers a LaunchAgent, so the dashboard starts at login and restarts if it crashes. Run it again after changing the code or the plist, or after moving the folder. The app runs from `.build/`, so if you delete that folder, install again.
 
-방향과 밝기는 `com.geniuskey.turing-dashboard.plist`의 `--rotate`(90 또는 270), `--brightness`(0–100)에서 바꿉니다.
+Set the direction and brightness with `--rotate` (90 or 270) and `--brightness` (0–100) in `com.geniuskey.turing-dashboard.plist`.
 
-## 설정
+## Settings
 
-설정은 저장소 밖의 `~/.config/turing-dashboard/config.json`에서 읽습니다. 파일이 없으면 Mac 상태만 표시합니다.
+Settings live outside the repository, in `~/.config/turing-dashboard/config.json`. Without that file, only the Mac part is shown.
 
 ```sh
 mkdir -p ~/.config/turing-dashboard
 cp config.example.json ~/.config/turing-dashboard/config.json
 ```
 
-| 항목 | 설명 |
+| Key | Meaning |
 |---|---|
-| `title` | 왼쪽 위 이름. 생략하면 Mac 기종 |
-| `usageURL` | AI 사용량을 주는 주소. 생략하면 AI 영역을 숨김 |
-| `accounts` | 표시할 계정과 순서. 생략하면 받은 계정을 모두 표시 |
-| `accounts[].label` | ID 대신 표시할 이름. 한글 2자, 영문 4자 정도까지 보임 |
+| `title` | Name at the top left. Default: your Mac model |
+| `language` | Screen language, `"en"` or `"ko"`. Default: the system language |
+| `usageURL` | Address that returns AI usage. Leave it out to hide the AI section |
+| `accounts` | Accounts to show, in order. Leave it out to show all of them |
+| `accounts[].label` | Name to show instead of the ID. About 4 Latin letters fit |
 
-고친 뒤에는 아래의 재시작 명령을 실행합니다.
+Restart the dashboard after a change.
 
-### AI 사용량 형식
+### AI usage format
 
-이 프로그램은 로그인 정보를 다루지 않고, `usageURL`을 30초마다 읽기만 합니다. 다음 JSON을 돌려주는 서비스를 직접 준비하면 됩니다.
+This app doesn't handle logins or collect usage. Every 30 seconds it reads `usageURL`, which must return this JSON from a service you provide:
 
 ```json
 {
@@ -69,48 +74,49 @@ cp config.example.json ~/.config/turing-dashboard/config.json
 }
 ```
 
-- `remaining`은 **남은** 비율(0–100)이고, 화면에는 사용한 비율로 바꿔 표시합니다. 모르는 값은 `null`로 두거나 생략합니다.
-- `provider`가 `Claude`면 주황, `Codex`면 청록, 그 밖에는 보라로 표시합니다.
-- `stale`이 `true`이거나, `updated_at`이 없거나 30분 넘게 지났거나, 연결이 끊기면 회색으로 표시합니다.
-- 막대는 80%부터 노랑, 95%부터 빨강입니다.
+- `remaining` is the percentage **left** (0–100). The screen shows the percentage used. Use `null` or leave it out if unknown.
+- `provider` sets the color: orange for `Claude`, teal for `Codex`, purple for anything else.
+- Cards turn gray when `stale` is `true`, when `updated_at` is missing or over 30 minutes old, or when the service can't be reached.
+- Bars turn yellow at 80% and red at 95%.
 
-## 관리
+## Manage
 
 ```sh
-# 재시작
+# Restart
 launchctl kickstart -k gui/$(id -u)/com.geniuskey.turing-dashboard
 
-# 끄기 (다음 로그인 때 다시 시작)
+# Stop (starts again at the next login)
 launchctl bootout gui/$(id -u)/com.geniuskey.turing-dashboard
 
-# 완전히 해제: 끈 다음 실행
+# Remove: stop it, then
 rm ~/Library/LaunchAgents/com.geniuskey.turing-dashboard.plist
 ```
 
-로그는 저장소 폴더의 `dashboard.log`에 남습니다.
+The log is `dashboard.log` in the repository folder.
 
-## 개발
+## Development
 
-디스플레이 없이 화면을 이미지로 확인할 수 있습니다. `--demo`는 가짜 데이터를 쓰므로 공유할 캡처를 만들 때도 좋습니다.
+You can render the screen to an image without a display. `--demo` uses made-up data, so it's also safe for screenshots you share.
 
 ```sh
-swift run -c release turing-dashboard --demo 8 --preview preview.png
+swift run -c release turing-dashboard --demo 8 --language en --preview preview.png
 ```
 
-| 파일 (`Sources/TuringDashboard/`) | 역할 |
+| File (`Sources/TuringDashboard/`) | Role |
 |---|---|
-| `main.swift` | 옵션, 갱신 루프, 재연결 |
-| `Config.swift` | 설정 파일, 기종 이름 |
-| `Layout.swift` | 계정 수에 따른 배치 |
-| `Dashboard.swift` | 그리기, 부분 갱신, 회전 |
-| `Canvas.swift` | 글자·그래프 도구 |
-| `Display.swift` | 디스플레이 시리얼 드라이버 |
-| `Metrics.swift` | macmon·커널·`ps` 측정값 |
-| `Usage.swift` | AI 사용량 읽기 |
-| `Demo.swift` | 가짜 데이터 |
+| `main.swift` | Options, update loop, reconnecting |
+| `Config.swift` | Settings file, Mac model name |
+| `Strings.swift` | English and Korean screen text |
+| `Layout.swift` | Layout for each number of accounts |
+| `Dashboard.swift` | Drawing, partial updates, rotation |
+| `Canvas.swift` | Text and graph tools |
+| `Display.swift` | Serial driver for the display |
+| `Metrics.swift` | Readings from macmon, the kernel and `ps` |
+| `Usage.swift` | Reads AI usage |
+| `Demo.swift` | Made-up data |
 
-macmon의 전력 값은 약 10초마다 한 번씩 크게 튀는 경우가 있어, 최근 5개 값의 중앙값을 표시합니다.
+The website is plain HTML in `docs/`. macmon's power reading can spike for one sample every 10 seconds or so, so the app shows the median of the last five.
 
-## 라이선스
+## License
 
-[GPL-3.0](LICENSE). 디스플레이 프로토콜은 [turing-smart-screen-python](https://github.com/mathoudebine/turing-smart-screen-python)(GPL-3.0)의 Rev. A 드라이버를 참고했습니다.
+[GPL-3.0](LICENSE). The display protocol follows the revision A driver of [turing-smart-screen-python](https://github.com/mathoudebine/turing-smart-screen-python) (GPL-3.0).

@@ -4,6 +4,7 @@ import Foundation
 
 enum Dashboard {
     static let width = 320, height = 480
+    static var strings = Strings.named(nil)
 
     private static let background = rgb(0x0D0D0D), card = rgb(0x191919), track = rgb(0x383838)
     private static let ink = rgb(0xEFEFEF), ink2 = rgb(0x9C9C9C)
@@ -58,8 +59,8 @@ enum Dashboard {
 
     private static func drawHead(_ c: Canvas, _ m: Sample, _ title: String, _ now: Date) {
         let p = calendar.dateComponents([.month, .day, .weekday], from: now)
-        let date = "\(p.month!)/\(p.day!) \(Array("일월화수목금토")[p.weekday! - 1])"
-        let uptime = "가동 \(m.uptime / 86400)일 \(m.uptime % 86400 / 3600)시간"
+        let date = strings.date(p.month!, p.day!, p.weekday! - 1)
+        let uptime = strings.up(m.uptime / 86400, m.uptime % 86400 / 3600)
         let dateX = 244 - Canvas.textWidth(date, 12), title = fit(title, 14, dateX - 18, .bold)
         c.text(title, 8, 17, 14, ink, .bold)
         let x = max(90, 18 + Canvas.textWidth(title, 14, .bold))
@@ -73,7 +74,7 @@ enum Dashboard {
         let x = r.x0, y = r.y0, left = x + 100, right = r.x1 - 8, foot = r.y1 - 8
         let extra = r.y1 - r.y0 - 82, px = min(42, 36 + extra / 4), barsEnd = y + 28 + extra * 2 / 5  // 82 px is the compact height
         c.text("CPU", Double(x + 8), y + 16, 12, ink2, .semibold)
-        c.text(m.soc.map { num($0.temp.cpu_temp_avg) + "°C" } ?? "대기", Double(left - 12), y + 16, ink2, right: true)
+        c.text(m.soc.map { num($0.temp.cpu_temp_avg) + "°C" } ?? strings.wait, Double(left - 12), y + 16, ink2, right: true)
         let value = num(m.soc.map { 100 * $0.cpu_active_ratio })
         c.text(value, Double(x + 8), y + 52 + min(extra / 2, 14), px, ink, .bold)
         c.text("%", Double(x + 10) + Canvas.textWidth(value, px, .bold), y + 52 + min(extra / 2, 14), 13, ink2)
@@ -96,7 +97,7 @@ enum Dashboard {
         c.spark(Rect(x0: left, y0: barsEnd + 4, x1: right, y1: foot - 16), m.history[.cpu] ?? [], blue, top: 100, axis: track)
         if let top = m.top {
             let tail = " \(num(top.percent))%"
-            c.text("최다 " + fit(top.name, 12, 170 - Canvas.textWidth(tail, 12)) + tail, Double(x + 8), foot, ink2)
+            c.text(strings.top + " " + fit(top.name, 12, 170 - Canvas.textWidth(tail, 12)) + tail, Double(x + 8), foot, ink2)
         }
     }
 
@@ -113,19 +114,19 @@ enum Dashboard {
         let net = max([Sample.Series.down, .up].flatMap { m.history[$0] ?? [] }.compactMap { $0 }.max() ?? 0, 100_000)
         let fans = soc?.fans ?? []
         // Rounded to 10 rpm so sensor jitter does not cause redraws
-        let rpm = fans.isEmpty ? "" : "팬 \(Int((fans.map(\.rpm).reduce(0, +) / Double(fans.count) / 10).rounded()) * 10)"
+        let rpm = fans.isEmpty ? "" : "\(strings.fan) \(Int((fans.map(\.rpm).reduce(0, +) / Double(fans.count) / 10).rounded()) * 10)"
         // Network is secondary, so its numbers are smaller
         let content: [(label: String, number: String, unit: String, note: String, px: Int, graph: Graph)] = [
             ("GPU", num(soc.map { 100 * $0.gpu_active_ratio }), "%", soc.map { num($0.temp.gpu_temp_avg) + "°C" } ?? "", 30,
              .spark(.gpu, blue, top: 100)),
-            ("전력", num(soc?.sys_power), "W", rpm, 30, .spark(.power, orange, top: nil)),
-            ("메모리", num(soc?.memoryPercent), "%",
+            (strings.power, num(soc?.sys_power), "W", rpm, 30, .spark(.power, orange, top: nil)),
+            (strings.memory, num(soc?.memoryPercent), "%",
              soc.map { "\(num($0.memory.ram_usage / gib))/\(num($0.memory.ram_total / gib))G" } ?? "", 30,
-             .meter(soc?.memoryPercent, warn: 80, crit: 92, caption: soc.map { "스왑 \(num($0.memory.swap_usage / gib, 1))G" } ?? "")),
-            ("디스크", num(m.diskPercent), "%", "여유 \(num(m.diskFree / 1e9))G", 30,
+             .meter(soc?.memoryPercent, warn: 80, crit: 92, caption: soc.map { "\(strings.swap) \(num($0.memory.swap_usage / gib, 1))G" } ?? "")),
+            (strings.disk, num(m.diskPercent), "%", "\(strings.free) \(num(m.diskFree / 1e9))G", 30,
              .meter(m.diskPercent, warn: 85, crit: 95, caption: "I/O \(num(io, io >= 10 ? 0 : 1))M")),
-            ("받기", down.0, down.1, "", 18, .spark(.down, blue, top: net)),  // down and up share one scale
-            ("보내기", up.0, up.1, "", 18, .spark(.up, orange, top: net)),
+            (strings.download, down.0, down.1, "", 18, .spark(.down, blue, top: net)),  // down and up share one scale
+            (strings.upload, up.0, up.1, "", 18, .spark(.up, orange, top: net)),
         ]
         for (r, t) in zip(tiles, content) {
             let x = Double(r.x0 + 8), tall = r.y1 - r.y0 >= 72, big = t.px == 30
@@ -154,9 +155,9 @@ enum Dashboard {
     /// Column names appear once, in the heading; each card is then label, 5-hour and weekly use.
     private static func drawAI(_ c: Canvas, _ usage: UsageSnapshot, _ now: Date, _ heading: Rect, _ cards: [Rect]) {
         let old = usage.isOld(now), base = heading.y0 + 15
-        let columns: [(String, KeyPath<Account, Double?>, Int, Int)] = [("5시간", \.fiveHour, 48, 92), ("주간", \.weekly, 100, 144)]
-        c.text("AI 사용%", 14, base, 12, ink2, .semibold)
-        let status = usage.online ? usage.at.map { clock($0) } ?? "대기" : usage.at == nil ? "대기" : "끊김"
+        let columns: [(String, KeyPath<Account, Double?>, Int, Int)] = [(strings.fiveHour, \.fiveHour, 48, 92), (strings.weekly, \.weekly, 100, 144)]
+        c.text(strings.aiUsed, 14, base, 12, ink2, .semibold)
+        let status = usage.online ? usage.at.map { clock($0) } ?? strings.waiting : usage.at == nil ? strings.waiting : strings.offline
         if old { c.warningSign(170, base, warning) }
         c.text(status, old ? 185 : 170, base, old ? ink : ink2)
         for card in cards.prefix(2) {

@@ -1,8 +1,9 @@
 {
   "title": "Mac Studio",
+  "language": "en",
   "usageURL": "http://127.0.0.1:8766/api/usage",
   "accounts": [
-    { "id": "cl1", "label": "개인" },
-    { "id": "cx1", "label": "업무" }
+    { "id": "cl1", "label": "Home" },
+    { "id": "cx1", "label": "Work" }
   ]
 }

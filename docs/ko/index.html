@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Turing 3.5인치 USB 디스플레이용 Mac 시스템 모니터</title>
+<meta name="description" content="Turing 3.5인치 USB-C 디스플레이에 CPU, GPU, 전력, 메모리, 디스크, 네트워크와 AI 계정 사용량을 보여주는 가벼운 오픈소스 Swift 앱. 외부 패키지 없이 메모리 약 8MB로 동작합니다.">
+<meta name="theme-color" content="#ffc93c" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#33290c" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://pages.euiyun.com/turing-smart-screen/ko/">
+<link rel="alternate" hreflang="en" href="https://pages.euiyun.com/turing-smart-screen/">
+<link rel="alternate" hreflang="ko" href="https://pages.euiyun.com/turing-smart-screen/ko/">
+<link rel="alternate" hreflang="x-default" href="https://pages.euiyun.com/turing-smart-screen/">
+<link rel="icon" href="../site/icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Turing Smart Screen Dashboard">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="Mac의 상태를 전용 화면으로">
+<meta property="og:description" content="Turing 3.5인치 USB-C 디스플레이를 위한 오픈소스 Swift 대시보드. 위에는 Mac 상태, 아래에는 AI 계정 사용량.">
+<meta property="og:url" content="https://pages.euiyun.com/turing-smart-screen/ko/">
+<meta property="og:image" content="https://pages.euiyun.com/turing-smart-screen/site/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A small black display showing CPU, GPU, power and memory graphs on a yellow background">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Turing Smart Screen Dashboard",
+  "description": "Turing 3.5인치 USB-C 디스플레이에 CPU, GPU, 전력, 메모리, 디스크, 네트워크와 AI 계정 사용량을 보여주는 가벼운 오픈소스 Swift 앱. 외부 패키지 없이 메모리 약 8MB로 동작합니다.",
+  "url": "https://pages.euiyun.com/turing-smart-screen/ko/",
+  "image": "https://pages.euiyun.com/turing-smart-screen/site/og.png",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "macOS 13 or later (Apple silicon)",
+  "license": "https://github.com/geniuskey/turing-smart-screen/blob/main/LICENSE",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "inLanguage": [
+    "en",
+    "ko"
+  ],
+  "codeRepository": "https://github.com/geniuskey/turing-smart-screen"
+}
+</script>
+<link rel="preload" href="../site/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site/style.css">
+<script type="module" src="../site/demo.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">데모 건너뛰기</a>
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="./"><img src="../site/icon.svg" width="34" height="34" alt="">Turing Smart Screen</a>
+      <nav aria-label="페이지">
+        <a class=opt href="#layout">화면 배치</a>
+        <a class=opt href="#ai">AI 사용량</a>
+        <a href="#start">시작하기</a>
+        <a href="../" hreflang="en" lang="en">English</a>
+        <a href="https://github.com/geniuskey/turing-smart-screen">GitHub</a>
+      </nav>
+    </div>
+    <div class="stage">
+      <div class="pitch">
+        <h1>Mac의 상태를 전용 화면으로</h1>
+        <p class="lead">Turing 3.5인치 USB-C 디스플레이를 Mac 대시보드로 바꿔 주는 작은 Swift 앱입니다. CPU, GPU, 전력, 메모리, 디스크, 네트워크가 늘 눈앞에 있고, AI 계정의 사용 한도도 함께 볼 수 있습니다.</p>
+        <div class="actions">
+          <a class="cta" href="#start">시작하기</a>
+          <a href="https://github.com/geniuskey/turing-smart-screen">GitHub에서 보기</a>
+        </div>
+        <p class="fine">무료 오픈소스(GPL-3.0). Apple Silicon Mac용. 화면 언어는 한국어와 영어.</p>
+      </div>
+      <div class="unit">
+        <svg class="cable" viewBox="0 0 600 190" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 C 260 20 300 170 600 150" fill="none" stroke="#17160f" stroke-width="13" vector-effect="non-scaling-stroke"/><path d="M0 17 C 260 17 300 167 600 147" fill="none" stroke="#55523f" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+        <div class="device"><canvas id="screen" width="640" height="960" role="img" aria-label="대시보드 실시간 데모: 코어별 막대가 있는 CPU 사용률, GPU, 전력, 메모리, 디스크, 받기와 보내기, AI 계정별 카드."></canvas></div>
+        <div class="controls" role="group" aria-label="데모 조작">
+          <div class="line"><label for="accounts">AI 계정</label><input id="accounts" type="range" min="0" max="16" value="8"><output id="accounts-value" for="accounts">8</output></div>
+          <div class="line"><span id="load-label">Mac 상태</span><div class="seg" role="radiogroup" aria-labelledby="load-label"><label><input type="radio" name="load" value="idle">한가함</label><label><input type="radio" name="load" value="work" checked>작업 중</label><label><input type="radio" name="load" value="busy">바쁨</label></div></div>
+          <div class="line"><label class="check"><input id="dirty" type="checkbox">다시 그리는 영역 표시</label><button id="pause" type="button">일시 정지</button></div>
+          <p class="fine" style="color:var(--soft)">가짜 수치로 브라우저에서 그린 화면입니다. 여러분의 Mac 정보는 읽지 않습니다.</p>
+          <noscript><p>데모에는 JavaScript가 필요합니다. 나머지 내용은 그대로 볼 수 있습니다.</p></noscript>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="band" aria-label="자원 사용량">
+    <div class="wrap">
+      <dl class="stats">
+        <div><dt>메모리</dt><dd>8<small>MB</small></dd></div>
+        <div><dt>1분당 CPU 시간</dt><dd>0.8<small>초</small></dd></div>
+        <div><dt>앱 크기</dt><dd>0.5<small>MB</small></dd></div>
+        <div><dt>외부 패키지</dt><dd>0<small>개</small></dd></div>
+      </dl>
+      <p class="fine">M4 Max Mac Studio에서 1초마다 갱신하며 2분 동안 측정했습니다. 센서 값은 별도 도구인 <a href="https://github.com/vladkens/macmon">macmon</a>이 읽으며, 메모리 10MB와 1분당 0.8초를 따로 씁니다.</p>
+    </div>
+  </section>
+
+  <section class="band tint" id="layout">
+    <div class="wrap">
+      <div class="intro"><h2>계정 수에 맞춰 바뀌는 배치</h2><p class="lead">AI 계정이 없으면 Mac 상태가 화면을 채웁니다. 계정을 추가하면 카드가 자리를 내주며, 16개까지 들어갑니다. 가짜 데이터로 앱이 실제로 그린 화면입니다.</p></div>
+      <div class="screens" tabindex="0" role="group" aria-label="계정 수에 맞춰 바뀌는 배치">
+        <figure><img src="../site/screen-0-ko.png" width="320" height="480" loading="lazy" alt="대시보드 화면: Mac만"><figcaption><h3>Mac만</h3><p>그래프가 커지고 숫자도 커집니다.</p></figcaption></figure>
+        <figure><img src="../site/screen-4-ko.png" width="320" height="480" loading="lazy" alt="대시보드 화면: 계정 4개"><figcaption><h3>계정 4개</h3><p>카드 크기는 그대로, 남는 공간은 Mac 상태에 씁니다.</p></figcaption></figure>
+        <figure><img src="../site/screen-16-ko.png" width="320" height="480" loading="lazy" alt="대시보드 화면: 계정 16개"><figcaption><h3>계정 16개</h3><p>줄이 얇아져 모두 한 화면에 들어갑니다.</p></figcaption></figure>
+      </div>
+      <ul class="facts">
+        <li><h3>한눈에 읽히는 구성</h3><p>모든 카드의 이름, 숫자, 그래프가 같은 자리에 있습니다. 색은 살펴볼 일이 있을 때만 노랑, 빨강으로 바뀝니다.</p></li>
+        <li><h3>모든 코어와 원인 앱</h3><p>성능·효율 코어마다 막대가 있고, 1분 동안의 추이와 CPU를 가장 많이 쓰는 앱을 보여줍니다. 보조 프로세스까지 합산합니다.</p></li>
+        <li><h3>오래된 값은 오래됐다고</h3><p>센서나 사용량 서비스가 응답하지 않으면 화면에 표시합니다. 이전 값을 현재 값처럼 보여주지 않습니다.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band dark" id="ai">
+    <div class="wrap two">
+      <div class="intro">
+        <h2>AI 한도는 보이게, 로그인 정보는 닿지 않게</h2>
+        <p class="lead">계정마다 5시간·주간 한도를 얼마나 썼는지 보여줍니다. 앱은 직접 지정한 로컬 주소에서 수치만 읽고, 비밀번호나 토큰을 요구하지 않습니다.</p>
+        <ul class="list">
+        <li><h3>수치는 직접 준비</h3><p>이 JSON을 돌려주는 서비스면 무엇이든 됩니다. Claude, Codex 등에서 사용량을 모으는 일은 그 서비스의 몫이며, 이 프로젝트에는 들어 있지 않습니다.</p></li>
+        <li><h3>계정 정보는 내 Mac에만</h3><p>표시할 계정과 순서, 이름은 저장소 밖의 홈 폴더 파일에서 정합니다.</p></li>
+        <li><h3>선택 사항</h3><p>주소를 빼면 AI 영역이 사라집니다.</p></li>
+        </ul>
+      </div>
+      <div class="code">
+        <div><h3>서비스가 돌려줄 내용</h3><pre tabindex="0" aria-label="서비스가 돌려줄 내용"><code>{
+  "updated_at": "2026-01-01T09:37:00+09:00",
+  "accounts": [
+    {
+      "id": "cl1",
+      "provider": "Claude",
+      "five_hour": { "remaining": 88 },
+      "weekly": { "remaining": 66 }
+    }
+  ]
+}</code></pre></div>
+        <p class="fine"><code>remaining</code>은 남은 비율(%)입니다. 화면에는 사용한 비율이 나옵니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap two">
+      <div class="intro">
+        <h2>바뀐 부분만 전송</h2>
+        <p class="lead">이 디스플레이는 시리얼 장치로 연결되어, 화면 전체를 보내는 데 1초가 넘게 걸립니다. 그래서 직전 화면과 비교해 달라진 부분만 보냅니다. 위 데모에서 영역 표시를 켜면 어디가 바뀌는지 볼 수 있습니다.</p>
+        <div class="times">
+          <div><p class="name"><span>화면 전체</span><strong>1.3 초</strong></p><i style="width:100%"></i></div>
+          <div><p class="name"><span>평소 갱신</span><strong>0.2 초</strong></p><i class="small" style="width:15.4%"></i></div>
+        </div>
+        <p class="fine">실제 디스플레이에서 측정했습니다. 갱신에는 약 0.2초가 걸렸습니다.</p>
+      </div>
+      <ul class="list">
+        <li><h3>Mac과 함께 시작</h3><p>설치하면 LaunchAgent가 등록되어 로그인할 때 자동으로 시작되고, 비정상 종료되면 다시 시작됩니다.</p></li>
+        <li><h3>어느 방향으로든</h3><p><code>--rotate</code>로 화면을 뒤집고 <code>--brightness</code>로 밝기를 정합니다.</p></li>
+        <li><h3>내 정보 없는 캡처</h3><p><code>--demo 8 --preview</code>로 가짜 수치가 담긴 이미지를 만듭니다.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band tint" id="start">
+    <div class="wrap two">
+      <div class="intro">
+        <h2>몇 분이면 준비됩니다</h2>
+        <p class="lead">아직 바로 실행할 수 있는 다운로드는 없습니다. 설치 스크립트가 Mac에서 앱을 빌드하고 실행합니다.</p>
+        <dl class="need">
+          <div><dt>디스플레이</dt><dd>Turing 또는 UsbMonitor 3.5인치, Rev. A, 320&times;480. 시리얼 번호가 <code>USB35INCHIPSV2</code>인 제품으로 확인했습니다. 다른 크기와 리비전은 지원하지 않으며, 그중 다수는 <a href="https://github.com/mathoudebine/turing-smart-screen-python">turing-smart-screen-python</a>이 지원합니다.</dd></div>
+          <div><dt>Mac</dt><dd>Apple Silicon, macOS 13 이상, Xcode Command Line Tools, Homebrew. 지금까지는 M4 Max Mac Studio에서만 확인했습니다.</dd></div>
+          <div><dt>잘 안 되나요?</dt><dd><a href="https://github.com/geniuskey/turing-smart-screen/blob/main/README.ko.md">README</a>에 설정, 재시작, 제거 방법이 있습니다. <a href="https://github.com/geniuskey/turing-smart-screen/issues">이슈</a>를 남겨도 됩니다.</dd></div>
+        </dl>
+      </div>
+      <div class="code">
+        <div><h3>설치</h3><pre tabindex="0" aria-label="설치"><code>brew install macmon
+git clone https://github.com/geniuskey/turing-smart-screen
+cd turing-smart-screen
+./install.sh</code></pre></div>
+        <div><h3>설정 (선택)</h3><pre tabindex="0" aria-label="설정 (선택)"><code>{
+  "title": "Mac Studio",
+  "language": "ko",
+  "usageURL": "http://127.0.0.1:8766/api/usage",
+  "accounts": [
+    { "id": "cl1", "label": "개인" },
+    { "id": "cx1", "label": "업무" }
+  ]
+}</code></pre></div>
+        <p class="fine"><code>~/.config/turing-dashboard/config.json</code>에 저장합니다. 파일이 없으면 Mac 상태만 나옵니다.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="https://github.com/geniuskey/turing-smart-screen/blob/main/LICENSE">GPL-3.0</a> 오픈소스. <a href="../site/FONT-LICENSE.txt">글꼴 라이선스</a>.</span>
+    <span>디스플레이 프로토콜은 <a href="https://github.com/mathoudebine/turing-smart-screen-python">turing-smart-screen-python</a>을 참고했습니다. Turing, Apple, Anthropic, OpenAI와 관계없는 프로젝트입니다.</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -4,14 +4,15 @@ import Foundation
 
 let usageText = """
     usage: turing-dashboard [--rotate 90|270] [--brightness 0-100] [--preview FILE.png]
-                            [--config FILE.json] [--demo 0-16]
+                            [--config FILE.json] [--demo 0-16] [--language en|ko]
       --rotate      counterclockwise rotation of the portrait layout (default 90)
       --brightness  default 40
       --preview     render one frame to a file after 5 s; do not touch the display
       --config      default ~/.config/turing-dashboard/config.json
       --demo        show made-up data with this many AI accounts
+      --language    overrides the config file and the system language
     """
-var rotation = 90, brightness = 40, preview: String?, configPath: String?, demo: Int?
+var rotation = 90, brightness = 40, preview: String?, configPath: String?, demo: Int?, language: String?
 var arguments = CommandLine.arguments.dropFirst()
 while let flag = arguments.popFirst() {
     let value = arguments.popFirst()
@@ -19,6 +20,7 @@ while let flag = arguments.popFirst() {
     case let ("--rotate", _, n?) where n == 90 || n == 270: rotation = n
     case let ("--brightness", _, n?) where (0...100).contains(n): brightness = n
     case let ("--demo", _, n?) where (0...Layout.maxAccounts).contains(n): demo = n
+    case let ("--language", code?, _) where ["en", "ko"].contains(code): language = code
     case let ("--config", path?, _): configPath = path
     case let ("--preview", path?, _): preview = path
     default:
@@ -33,6 +35,7 @@ for s in [SIGTERM, SIGINT] { signal(s) { _ in stopRequested = 1 } }
 
 let config = demo == nil ? Config.load(configPath) : Config()
 let title = demo == nil ? config.title ?? Config.modelName() : Demo.title
+Dashboard.strings = Strings.named(language ?? config.language)
 let metrics = demo == nil ? Metrics() : nil
 let aiUsage = config.usageEndpoint.map { Usage(url: $0) }
 
