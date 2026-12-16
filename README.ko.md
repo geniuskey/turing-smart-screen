@@ -12,7 +12,7 @@
 |---|---|
 | CPU | 사용률, 온도, 코어별 사용률, 60초 추이, CPU를 가장 많이 쓰는 앱 |
 | 카드 6개 | GPU, 전력, 메모리, 디스크, 네트워크 받기/보내기 |
-| AI 사용% (선택) | 계정별 5시간·주간 사용률과 마지막 수집 시각, 최대 16개 |
+| AI 사용% (선택) | 계정별 5시간·주간 사용률과 마지막 수집 시각 |
 
 계정 수에 따라 배치가 자동으로 바뀝니다. AI 사용량을 쓰지 않으면 Mac 상태가 화면 전체를 채웁니다.
 
@@ -97,7 +97,7 @@ rm ~/Library/LaunchAgents/com.geniuskey.turing-dashboard.plist
 디스플레이 없이 화면을 이미지로 확인할 수 있습니다. `--demo`는 가짜 데이터를 쓰므로 공유할 캡처를 만들 때도 좋습니다.
 
 ```sh
-swift run -c release turing-dashboard --demo 8 --preview preview.png
+swift run -c release turing-dashboard --demo 4 --preview preview.png
 ```
 
 | 파일 (`Sources/TuringDashboard/`) | 역할 |

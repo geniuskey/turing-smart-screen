@@ -32,8 +32,8 @@ enum Demo {
     static func usage(_ count: Int, at now: Date) -> UsageSnapshot {
         let values: [(Double, Double)] = [(12, 34), (48, 61), (5, 18), (83, 72), (0, 100), (27, 45), (64, 88), (36, 9)]
         return UsageSnapshot(at: now.addingTimeInterval(-240), accounts: (0..<count).map { i in
-            let claude = i % 4 < 2, v = values[i % values.count]
-            return Account(id: "demo\(i)", label: (claude ? "cl" : "cx") + String(i / 4 * 2 + i % 2 + 1),
+            let claude = count == 2 ? i == 0 : i % 4 < 2, v = values[i % values.count]
+            return Account(id: "demo\(i)", label: (claude ? "cl" : "cx") + String(count == 2 ? 1 : i / 4 * 2 + i % 2 + 1),
                            provider: claude ? "claude" : "codex", stale: false, fiveHour: v.0, weekly: v.1)
         }, online: true)
     }

@@ -80,7 +80,7 @@
         <svg class="cable" viewBox="0 0 600 190" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 C 260 20 300 170 600 150" fill="none" stroke="#17160f" stroke-width="13" vector-effect="non-scaling-stroke"/><path d="M0 17 C 260 17 300 167 600 147" fill="none" stroke="#55523f" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
         <div class="device"><canvas id="screen" width="640" height="960" role="img" aria-label="대시보드 실시간 데모: 코어별 막대가 있는 CPU 사용률, GPU, 전력, 메모리, 디스크, 받기와 보내기, AI 계정별 카드."></canvas></div>
         <div class="controls" role="group" aria-label="데모 조작">
-          <div class="line"><label for="accounts">AI 계정</label><input id="accounts" type="range" min="0" max="16" value="8"><output id="accounts-value" for="accounts">8</output></div>
+          <div class="line"><label for="accounts">AI 계정</label><input id="accounts" type="range" min="0" max="4" value="4"><output id="accounts-value" for="accounts">4</output></div>
           <div class="line"><span id="load-label">Mac 상태</span><div class="seg" role="radiogroup" aria-labelledby="load-label"><label><input type="radio" name="load" value="idle">한가함</label><label><input type="radio" name="load" value="work" checked>작업 중</label><label><input type="radio" name="load" value="busy">바쁨</label></div></div>
           <div class="line"><label class="check"><input id="dirty" type="checkbox">다시 그리는 영역 표시</label><button id="pause" type="button">일시 정지</button></div>
           <p class="fine" style="color:var(--soft)">가짜 수치로 브라우저에서 그린 화면입니다. 여러분의 Mac 정보는 읽지 않습니다.</p>
@@ -106,11 +106,11 @@
 
   <section class="band tint" id="layout">
     <div class="wrap">
-      <div class="intro"><h2>계정 수에 맞춰 바뀌는 배치</h2><p class="lead">AI 계정이 없으면 Mac 상태가 화면을 채웁니다. 계정을 추가하면 카드가 자리를 내주며, 16개까지 들어갑니다. 가짜 데이터로 앱이 실제로 그린 화면입니다.</p></div>
+      <div class="intro"><h2>계정 수에 맞춰 바뀌는 배치</h2><p class="lead">AI 계정이 없으면 Mac 상태가 화면을 채웁니다. 계정을 추가하면 Mac 카드가 자리를 내줍니다. 가짜 데이터로 앱이 실제로 그린 화면입니다.</p></div>
       <div class="screens" tabindex="0" role="group" aria-label="계정 수에 맞춰 바뀌는 배치">
         <figure><img src="../site/screen-0-ko.png" width="320" height="480" loading="lazy" alt="대시보드 화면: Mac만"><figcaption><h3>Mac만</h3><p>그래프가 커지고 숫자도 커집니다.</p></figcaption></figure>
-        <figure><img src="../site/screen-4-ko.png" width="320" height="480" loading="lazy" alt="대시보드 화면: 계정 4개"><figcaption><h3>계정 4개</h3><p>카드 크기는 그대로, 남는 공간은 Mac 상태에 씁니다.</p></figcaption></figure>
-        <figure><img src="../site/screen-16-ko.png" width="320" height="480" loading="lazy" alt="대시보드 화면: 계정 16개"><figcaption><h3>계정 16개</h3><p>줄이 얇아져 모두 한 화면에 들어갑니다.</p></figcaption></figure>
+        <figure><img src="../site/screen-2-ko.png" width="320" height="480" loading="lazy" alt="대시보드 화면: 하나씩"><figcaption><h3>하나씩</h3><p>Claude와 Codex 계정이 맨 아래 한 줄에 놓입니다.</p></figcaption></figure>
+        <figure><img src="../site/screen-4-ko.png" width="320" height="480" loading="lazy" alt="대시보드 화면: 둘씩"><figcaption><h3>둘씩</h3><p>카드 크기는 그대로입니다. 계정을 더 추가해도 배치가 맞춰집니다.</p></figcaption></figure>
       </div>
       <ul class="facts">
         <li><h3>한눈에 읽히는 구성</h3><p>모든 카드의 이름, 숫자, 그래프가 같은 자리에 있습니다. 색은 살펴볼 일이 있을 때만 노랑, 빨강으로 바뀝니다.</p></li>
@@ -162,7 +162,7 @@
       <ul class="list">
         <li><h3>Mac과 함께 시작</h3><p>설치하면 LaunchAgent가 등록되어 로그인할 때 자동으로 시작되고, 비정상 종료되면 다시 시작됩니다.</p></li>
         <li><h3>어느 방향으로든</h3><p><code>--rotate</code>로 화면을 뒤집고 <code>--brightness</code>로 밝기를 정합니다.</p></li>
-        <li><h3>내 정보 없는 캡처</h3><p><code>--demo 8 --preview</code>로 가짜 수치가 담긴 이미지를 만듭니다.</p></li>
+        <li><h3>내 정보 없는 캡처</h3><p><code>--demo 4 --preview</code>로 가짜 수치가 담긴 이미지를 만듭니다.</p></li>
       </ul>
     </div>
   </section>

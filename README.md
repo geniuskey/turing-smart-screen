@@ -4,15 +4,15 @@
 
 A small Swift app that shows your Mac's status, and optionally your AI account usage, on a 3.5" USB-C display (Turing / UsbMonitor, revision A, 320×480). It has no third-party packages and uses about 8 MB of memory, not counting [macmon](https://github.com/vladkens/macmon), which reads the sensors.
 
-<img src="docs/screenshot.png" width="320" alt="The dashboard: CPU, GPU, power, memory, disk and network on top, and the usage of eight AI accounts below">
+<img src="docs/screenshot.png" width="320" alt="The dashboard: CPU, GPU, power, memory, disk and network on top, and the usage of four AI accounts below">
 
-(Made-up data from `--demo 8`.)
+(Made-up data from `--demo 4`.)
 
 | Area | What it shows |
 |---|---|
 | CPU | Use, temperature, a bar per core, the last 60 seconds, and the app using the most CPU |
 | Six tiles | GPU, power, memory, disk, download and upload |
-| AI used % (optional) | 5-hour and weekly use per account, up to 16, and when it was last collected |
+| AI used % (optional) | 5-hour and weekly use per account, and when it was last collected |
 
 The layout adapts to the number of accounts. Without AI usage, the Mac part fills the screen.
 
@@ -99,7 +99,7 @@ The log is `dashboard.log` in the repository folder.
 You can render the screen to an image without a display. `--demo` uses made-up data, so it's also safe for screenshots you share.
 
 ```sh
-swift run -c release turing-dashboard --demo 8 --language en --preview preview.png
+swift run -c release turing-dashboard --demo 4 --language en --preview preview.png
 ```
 
 | File (`Sources/TuringDashboard/`) | Role |

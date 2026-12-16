@@ -105,9 +105,9 @@ function draw() {
     L.cards.slice(0, 2).forEach(([x]) => { text(T.h5, x + 92, y, C.ink2, 12, 400, true); text(T.week, x + 144, y, C.ink2, 12, 400, true); });
     L.cards.forEach(([x, y, , h], i) => {
       const [px, cap, gap, bar] = h >= 28 ? [19, 14, h >= 40 ? 6 : 5, 6] : [15, 11, 3, 4], b = y + Math.trunc((h - cap - gap - bar + 1) / 2) + cap;
-      const claude = i % 4 < 2, use = USE[i % 8], c = use.includes(100) ? C.ink2 : C.ink;
+      const claude = n === 2 ? i === 0 : i % 4 < 2, use = USE[i % 8], c = use.includes(100) ? C.ink2 : C.ink;
       box(x + 8, b - cap, 3, cap, claude ? C.claude : C.codex);
-      text((claude ? 'cl' : 'cx') + (Math.floor(i / 4) * 2 + i % 2 + 1), x + 15, b, c, px, 600);
+      text((claude ? 'cl' : 'cx') + (n === 2 ? 1 : Math.floor(i / 4) * 2 + i % 2 + 1), x + 15, b, c, px, 600);
       use.forEach((v, k) => {
         const a = x + [48, 100][k];
         text(String(v), a + 44, b, c, px, 700, true); box(a, b + gap, 44, bar, C.track, 2);

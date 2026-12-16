@@ -80,7 +80,7 @@
         <svg class="cable" viewBox="0 0 600 190" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 C 260 20 300 170 600 150" fill="none" stroke="#17160f" stroke-width="13" vector-effect="non-scaling-stroke"/><path d="M0 17 C 260 17 300 167 600 147" fill="none" stroke="#55523f" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
         <div class="device"><canvas id="screen" width="640" height="960" role="img" aria-label="Live demo of the dashboard: CPU use with a bar for each core, then GPU, power, memory, disk, download and upload, and a card for each AI account."></canvas></div>
         <div class="controls" role="group" aria-label="Try the demo">
-          <div class="line"><label for="accounts">AI accounts</label><input id="accounts" type="range" min="0" max="16" value="8"><output id="accounts-value" for="accounts">8</output></div>
+          <div class="line"><label for="accounts">AI accounts</label><input id="accounts" type="range" min="0" max="4" value="4"><output id="accounts-value" for="accounts">4</output></div>
           <div class="line"><span id="load-label">Mac is</span><div class="seg" role="radiogroup" aria-labelledby="load-label"><label><input type="radio" name="load" value="idle">Idle</label><label><input type="radio" name="load" value="work" checked>Working</label><label><input type="radio" name="load" value="busy">Busy</label></div></div>
           <div class="line"><label class="check"><input id="dirty" type="checkbox">Outline what gets redrawn</label><button id="pause" type="button">Pause</button></div>
           <p class="fine" style="color:var(--soft)">Drawn in your browser with made-up numbers. It can&rsquo;t see your Mac.</p>
@@ -106,11 +106,11 @@
 
   <section class="band tint" id="layout">
     <div class="wrap">
-      <div class="intro"><h2>The layout follows your accounts</h2><p class="lead">With no AI accounts, the Mac fills the screen. Add some and the cards make room, up to 16. These are real renders from the app, with made-up data.</p></div>
+      <div class="intro"><h2>The layout follows your accounts</h2><p class="lead">Without AI accounts, the Mac fills the screen. Add some and the tiles make room. These are real renders from the app, with made-up data.</p></div>
       <div class="screens" tabindex="0" role="group" aria-label="The layout follows your accounts">
         <figure><img src="site/screen-0-en.png" width="320" height="480" loading="lazy" alt="Dashboard render: Mac only"><figcaption><h3>Mac only</h3><p>Taller graphs and larger numbers.</p></figcaption></figure>
-        <figure><img src="site/screen-4-en.png" width="320" height="480" loading="lazy" alt="Dashboard render: 4 accounts"><figcaption><h3>4 accounts</h3><p>Cards keep their size, and the Mac gets what&rsquo;s left.</p></figcaption></figure>
-        <figure><img src="site/screen-16-en.png" width="320" height="480" loading="lazy" alt="Dashboard render: 16 accounts"><figcaption><h3>16 accounts</h3><p>Rows get thinner so that everything still fits.</p></figcaption></figure>
+        <figure><img src="site/screen-2-en.png" width="320" height="480" loading="lazy" alt="Dashboard render: One of each"><figcaption><h3>One of each</h3><p>A Claude and a Codex account share the bottom row.</p></figcaption></figure>
+        <figure><img src="site/screen-4-en.png" width="320" height="480" loading="lazy" alt="Dashboard render: Two of each"><figcaption><h3>Two of each</h3><p>Cards keep their size. The layout adapts if you add more.</p></figcaption></figure>
       </div>
       <ul class="facts">
         <li><h3>Built to be read at a glance</h3><p>Every tile puts its name, number and graph in the same place. Colors change only when something needs attention: yellow, then red.</p></li>
@@ -162,7 +162,7 @@
       <ul class="list">
         <li><h3>Starts with your Mac</h3><p>The installer adds a launch agent that starts the dashboard at login and restarts it if it crashes.</p></li>
         <li><h3>Either way up</h3><p>Turn the picture around with <code>--rotate</code> and set the backlight with <code>--brightness</code>.</p></li>
-        <li><h3>Screenshots without your data</h3><p><code>--demo 8 --preview</code> saves a picture with made-up numbers.</p></li>
+        <li><h3>Screenshots without your data</h3><p><code>--demo 4 --preview</code> saves a picture with made-up numbers.</p></li>
       </ul>
     </div>
   </section>
