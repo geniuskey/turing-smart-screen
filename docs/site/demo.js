@@ -67,7 +67,10 @@ function draw() {
     const [x, y, , h] = L.cpu, foot = y + h - 8, extra = h - 82, px = Math.min(42, 36 + Math.trunc(extra / 4)), end = y + 28 + Math.trunc(extra * 2 / 5), base = y + 52 + Math.min(Math.trunc(extra / 2), 14);
     const v = now('cpu').toFixed(0);
     text('CPU', x + 8, y + 16, C.ink2, 12, 600); text(`${l.temp}°C`, x + 88, y + 16, C.ink2, 12, 400, true);
-    text(v, x + 8, base, C.ink, px, 700); text('%', x + 10 + width(v, px, 700), base, C.ink2, 13);
+    text(v, x + 8, base, C.ink, px, 700);
+    const ux = x + 10 + width(v, px, 700);
+    let upx = Math.trunc(px / 2); while (upx > 13 && ux + width('%', upx, 700) > x + 96) upx--;  // "100" leaves less room
+    text('%', ux, base, C.blue, upx, 700);
     for (let i = 0; i < 16; i++) {
       const a = x + 100 + Math.round(i * 203 / 16), b = x + 100 + Math.round((i + 1) * 203 / 16) - 3, H = end - y - 8;
       const c = Math.min(1, Math.max(0.04, now('cpu') / 100 * (i < 4 ? 1.3 : 0.9) + 0.18 * Math.sin(tick * 0.7 + i * 2.1)));
@@ -88,7 +91,9 @@ function draw() {
     const [x, y, w, h] = L.tiles[i], tall = h >= 72, big = i < 4, px = (big ? 30 : 18) + (tall ? 4 : 0);
     const gx = x + (tall ? 8 : 78), gw = x + w - 8 - gx, bottom = y + h - (tall ? 9 : 6), base = tall ? y + 46 : y + h - (big ? 6 : 10);
     text(label, x + 8, y + 15, C.ink2, 12, 600); text(note, x + w - 8, y + 15, C.ink2, 12, 400, true);
-    text(num, x + 8, base, C.ink, px, 700); text(unit, x + 10 + width(num, px, 700), base);
+    text(num, x + 8, base, C.ink, px, 700);
+    const accent = g.length === 4 ? level(g[0], g[1], g[2]) : g[1];  // big, coloured units tell % from W at a distance
+    text(unit, x + 10 + width(num, px, 700), base, accent, big ? Math.trunc(px * 11 / 20) : 13, 700);
     if (g.length === 4) {
       const y1 = tall ? bottom : bottom - 1, H = tall ? 8 : 5;
       text(g[3], x + w - 8, tall ? base : y1 - H - 5, C.ink2, 12, 400, true);

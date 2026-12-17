@@ -77,7 +77,9 @@ enum Dashboard {
         c.text(m.soc.map { num($0.temp.cpu_temp_avg) + "°C" } ?? strings.wait, Double(left - 12), y + 16, ink2, right: true)
         let value = num(m.soc.map { 100 * $0.cpu_active_ratio })
         c.text(value, Double(x + 8), y + 52 + min(extra / 2, 14), px, ink, .bold)
-        c.text("%", Double(x + 10) + Canvas.textWidth(value, px, .bold), y + 52 + min(extra / 2, 14), 13, ink2)
+        let unitX = Double(x + 10) + Canvas.textWidth(value, px, .bold)
+        let unitPx = (13...px / 2).last { unitX + Canvas.textWidth("%", $0, .bold) <= Double(left - 4) } ?? 13  // "100" leaves less room
+        c.text("%", unitX, y + 52 + min(extra / 2, 14), unitPx, blue, .bold)
         if let soc = m.soc {
             let cores = soc.ecpu_cores.map { ($0.active_ratio, aqua) } + soc.pcpu_cores.map { ($0.active_ratio, blue) }
             let step = Double(right - left + 3) / Double(max(cores.count, 1)), base = barsEnd, h = barsEnd - y - 8
@@ -135,7 +137,13 @@ enum Dashboard {
             c.text(t.label, x, r.y0 + 15, 12, ink2, .semibold)
             c.text(t.note, Double(gx1), r.y0 + 15, ink2, right: true)
             c.text(t.number, x, base, px, ink, .bold)
-            c.text(t.unit, x + 2 + Canvas.textWidth(t.number, px, .bold), base, ink2)
+            // Big, coloured units tell % from W at a distance
+            let accent: CGColor
+            switch t.graph {
+            case let .spark(_, color, _): accent = color
+            case let .meter(percent, warn, crit, _): accent = level(percent ?? 0, warn, crit)
+            }
+            c.text(t.unit, x + 2 + Canvas.textWidth(t.number, px, .bold), base, big ? px * 11 / 20 : 13, accent, .bold)
             switch t.graph {
             case let .spark(series, color, top):
                 c.spark(Rect(x0: gx0, y0: tall ? r.y0 + 53 : r.y0 + (t.note.isEmpty ? 9 : 20), x1: gx1, y1: bottom),
