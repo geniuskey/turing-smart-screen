@@ -34,7 +34,9 @@ enum Demo {
         return UsageSnapshot(at: now.addingTimeInterval(-240), accounts: (0..<count).map { i in
             let claude = count == 2 ? i == 0 : i % 4 < 2, v = values[i % values.count]
             return Account(id: "demo\(i)", label: (claude ? "cl" : "cx") + String(count == 2 ? 1 : i / 4 * 2 + i % 2 + 1),
-                           provider: claude ? "claude" : "codex", stale: false, fiveHour: v.0, weekly: v.1)
+                           provider: claude ? "claude" : "codex", stale: false, fiveHour: v.0, weekly: v.1,
+                           fiveHourReset: now.addingTimeInterval(Double(1 + i % 4) * 3600),
+                           weeklyReset: now.addingTimeInterval(Double(1 + i % 6) * 86400))
         }, online: true)
     }
 }

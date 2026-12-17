@@ -5,6 +5,7 @@ struct Account {
     var id, label, provider: String
     var stale: Bool
     var fiveHour, weekly: Double?  // used, 0...100 %
+    var fiveHourReset, weeklyReset: Date?  // when each window starts over
 }
 
 struct UsageSnapshot {
@@ -65,7 +66,7 @@ final class Usage {
     }
 
     private struct Payload: Decodable {
-        struct Info: Decodable { let remaining: Double? }
+        struct Info: Decodable { let remaining: Double?; let reset: String? }
         struct Item: Decodable {
             let id: String, provider: String?
             let five_hour, weekly: Info?
@@ -81,7 +82,8 @@ final class Usage {
         func used(_ i: Payload.Info?) -> Double? { i?.remaining.map { 100 - min(100, max(0, $0)) } }
         return UsageSnapshot(at: date(p.updated_at), accounts: p.accounts.map { a in
             Account(id: a.id, label: a.id, provider: (a.provider ?? "").lowercased(),
-                    stale: a.stale == true || p.errors?[a.id] != nil, fiveHour: used(a.five_hour), weekly: used(a.weekly))
+                    stale: a.stale == true || p.errors?[a.id] != nil, fiveHour: used(a.five_hour), weekly: used(a.weekly),
+                    fiveHourReset: date(a.five_hour?.reset), weeklyReset: date(a.weekly?.reset))
         }, online: true)
     }
 

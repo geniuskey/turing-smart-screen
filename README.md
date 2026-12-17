@@ -66,8 +66,8 @@ This app doesn't handle logins or collect usage. Every 30 seconds it reads `usag
     {
       "id": "cl1",
       "provider": "Claude",
-      "five_hour": { "remaining": 88 },
-      "weekly": { "remaining": 66 },
+      "five_hour": { "remaining": 88, "reset": "2026-01-01T14:00:00+09:00" },
+      "weekly": { "remaining": 66, "reset": "2026-01-05T09:00:00+09:00" },
       "stale": false
     }
   ]
@@ -78,6 +78,7 @@ This app doesn't handle logins or collect usage. Every 30 seconds it reads `usag
 - `provider` sets the color: orange for `Claude`, teal for `Codex`, purple for anything else.
 - Cards turn gray when `stale` is `true`, when `updated_at` is missing or over 30 minutes old, or when the service can't be reached.
 - Bars turn yellow at 80% and red at 95%.
+- `reset` (optional, ISO 8601) is when the window starts over. A white mark on the bar shows how much of the window has passed: use left of the mark is on pace.
 
 ## Manage
 

@@ -64,8 +64,8 @@ cp config.example.json ~/.config/turing-dashboard/config.json
     {
       "id": "cl1",
       "provider": "Claude",
-      "five_hour": { "remaining": 88 },
-      "weekly": { "remaining": 66 },
+      "five_hour": { "remaining": 88, "reset": "2026-01-01T14:00:00+09:00" },
+      "weekly": { "remaining": 66, "reset": "2026-01-05T09:00:00+09:00" },
       "stale": false
     }
   ]
@@ -76,6 +76,7 @@ cp config.example.json ~/.config/turing-dashboard/config.json
 - `provider`가 `Claude`면 주황, `Codex`면 청록, 그 밖에는 보라로 표시합니다.
 - `stale`이 `true`이거나, `updated_at`이 없거나 30분 넘게 지났거나, 연결이 끊기면 회색으로 표시합니다.
 - 막대는 80%부터 노랑, 95%부터 빨강입니다.
+- `reset`(선택, ISO 8601)은 해당 창이 초기화되는 시각입니다. 막대 위 흰색 눈금은 창에서 지나간 시간의 비율로, 사용량이 눈금 왼쪽이면 페이스 안입니다.
 
 ## 관리
 

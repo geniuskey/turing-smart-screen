@@ -7,7 +7,7 @@ enum Dashboard {
     static var strings = Strings.named(nil)
 
     private static let background = rgb(0x0D0D0D), card = rgb(0x191919), track = rgb(0x383838)
-    private static let ink = rgb(0xEFEFEF), ink2 = rgb(0x9C9C9C)
+    private static let ink = rgb(0xEFEFEF), ink2 = rgb(0x9C9C9C), white = rgb(0xFFFFFF)
     private static let blue = rgb(0x338CED), orange = rgb(0xE76624), aqua = rgb(0x00A888)
     private static let warning = rgb(0xFBB315), critical = rgb(0xDC3C3D)
     private static let providers = ["claude": rgb(0xD97757), "codex": rgb(0x2FB59A)], otherProvider = rgb(0x9887EF)
@@ -155,13 +155,14 @@ enum Dashboard {
     /// Column names appear once, in the heading; each card is then label, 5-hour and weekly use.
     private static func drawAI(_ c: Canvas, _ usage: UsageSnapshot, _ now: Date, _ heading: Rect, _ cards: [Rect]) {
         let old = usage.isOld(now), base = heading.y0 + 15
-        let columns: [(String, KeyPath<Account, Double?>, Int, Int)] = [(strings.fiveHour, \.fiveHour, 48, 92), (strings.weekly, \.weekly, 100, 144)]
+        let columns: [(String, KeyPath<Account, Double?>, KeyPath<Account, Date?>, TimeInterval, Int, Int)] = [
+            (strings.fiveHour, \.fiveHour, \.fiveHourReset, 5 * 3600, 48, 92), (strings.weekly, \.weekly, \.weeklyReset, 7 * 86400, 100, 144)]
         c.text(strings.aiUsed, 14, base, 12, ink2, .semibold)
         let status = usage.online ? usage.at.map { clock($0) } ?? strings.waiting : usage.at == nil ? strings.waiting : strings.offline
         if old { c.warningSign(170, base, warning) }
         c.text(status, old ? 185 : 170, base, old ? ink : ink2)
         for card in cards.prefix(2) {
-            for (name, _, _, x1) in columns { c.text(name, Double(card.x0 + x1), base, ink2, right: true) }
+            for (name, _, _, _, _, x1) in columns { c.text(name, Double(card.x0 + x1), base, ink2, right: true) }
         }
 
         for (a, r) in zip(usage.accounts, cards) {
@@ -173,7 +174,7 @@ enum Dashboard {
             c.fill(Rect(x0: r.x0 + 8, y0: y - cap, x1: r.x0 + 11, y1: y), stale ? ink2 : providers[a.provider] ?? otherProvider)
             let room = 31.0, labelPx = (12...px).last { Canvas.textWidth(a.label, $0, .semibold) <= room } ?? 12
             c.text(fit(a.label, labelPx, room, .semibold), Double(r.x0 + 15), y, labelPx, color, .semibold)
-            for (_, key, from, to) in columns {
+            for (_, key, resetKey, window, from, to) in columns {
                 let x0 = r.x0 + from, x1 = r.x0 + to, used = a[keyPath: key]
                 // Rounded down, so 100 always means exhausted
                 c.text(used.map { String(Int($0)) } ?? "--", Double(x1), y, px, color, .bold, right: true)
@@ -181,6 +182,12 @@ enum Dashboard {
                 if let used, used > 0 {
                     let w = max(2, Int((Double(x1 - x0) * used / 100).rounded()))
                     c.fill(Rect(x0: x0, y0: y + gap, x1: x0 + w, y1: y + gap + bar), stale ? ink2 : level(used, 80, 95), radius: 2)
+                }
+                // Target: the share of the window that has passed, so use left of the mark is on pace
+                if !stale, let reset = a[keyPath: resetKey], reset > now {
+                    let target = min(1, max(0, 1 - reset.timeIntervalSince(now) / window))
+                    let tx = min(max(x0, x0 + Int((Double(x1 - x0) * target).rounded()) - 1), x1 - 2)
+                    c.fill(Rect(x0: tx, y0: y + gap - 1, x1: tx + 2, y1: y + gap + bar + 1), white)
                 }
             }
         }
