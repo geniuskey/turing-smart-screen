@@ -24,7 +24,7 @@ enum Demo {
                     ecpu_cores: (0..<4).map { core($0, 0.6) }, pcpu_cores: (4..<16).map { core($0, 0.35) },
                     fans: [.init(rpm: 1200)], memory: .init(ram_total: 64 * gib, ram_usage: 35 * gib, swap_usage: 1.2 * gib),
                     temp: .init(cpu_temp_avg: 52, gpu_temp_avg: 47), sys_power: now(.power))
-        (s.down, s.up, s.io) = (now(.down), now(.up), 12.4e6)
+        (s.down, s.up) = (now(.down), now(.up))
         (s.top, s.diskFree, s.diskPercent, s.uptime) = (("Xcode", 21), 412e9, 59, 3 * 86400 + 5 * 3600)
         return s
     }

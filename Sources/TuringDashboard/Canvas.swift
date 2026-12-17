@@ -76,6 +76,21 @@ final class Canvas {
         ctx.fillPath()
     }
 
+    /// A grid of cells lit in order, bottom to top and left to right, like a bar ten columns long.
+    /// Rows are as many as fit with cells about square.
+    func cells(_ r: Rect, _ fraction: Double, _ color: CGColor, _ track: CGColor) {
+        let columns = 10, gap = 2
+        let w = Double(r.x1 - r.x0 + gap) / Double(columns), rows = max(1, Int(Double(r.y1 - r.y0 + gap) / w))
+        let h = Double(r.y1 - r.y0 + gap) / Double(rows), n = columns * rows
+        let lit = fraction > 0 ? max(1, Int((min(fraction, 1) * Double(n)).rounded())) : 0
+        for i in 0..<n {
+            let col = Double(i / rows), row = Double(rows - 1 - i % rows)
+            fill(Rect(x0: r.x0 + Int((col * w).rounded()), y0: r.y0 + Int((row * h).rounded()),
+                      x1: r.x0 + Int(((col + 1) * w).rounded()) - gap, y1: r.y0 + Int(((row + 1) * h).rounded()) - gap),
+                 i < lit ? color : track, radius: 1)
+        }
+    }
+
     /// Area sparkline, newest value at the right edge. Missing values stay gaps.
     func spark(_ r: Rect, _ values: [Double?], _ color: CGColor, top: Double? = nil, axis: CGColor) {
         let top = top ?? max(values.compactMap { $0 }.max() ?? 1, 1)

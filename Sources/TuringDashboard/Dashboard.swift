@@ -105,14 +105,14 @@ enum Dashboard {
 
     private enum Graph {
         case spark(Sample.Series, CGColor, top: Double?)
-        case meter(Double?, warn: Double, crit: Double, caption: String)
+        case meter(Double?, warn: Double, crit: Double, caption: String)  // a fill level, not history
     }
 
     /// Tiles share one anatomy: label and note on top, number on the left, graph or meter on the right.
-    /// Tall tiles put the graph or meter below the number, across the full width.
+    /// Tall tiles put the graph or meter below the number, across the full width, and the meter's caption beside the number.
     private static func drawTiles(_ c: Canvas, _ m: Sample, _ tiles: [Rect]) {
         let soc = m.soc, gib = 1073741824.0
-        let down = rate(m.down), up = rate(m.up), io = m.io / 1e6
+        let down = rate(m.down), up = rate(m.up)
         let net = max([Sample.Series.down, .up].flatMap { m.history[$0] ?? [] }.compactMap { $0 }.max() ?? 0, 100_000)
         let fans = soc?.fans ?? []
         // Rounded to 10 rpm so sensor jitter does not cause redraws
@@ -126,7 +126,7 @@ enum Dashboard {
              soc.map { "\(num($0.memory.ram_usage / gib))/\(num($0.memory.ram_total / gib))G" } ?? "", 30,
              .meter(soc?.memoryPercent, warn: 80, crit: 92, caption: soc.map { "\(strings.swap) \(num($0.memory.swap_usage / gib, 1))G" } ?? "")),
             (strings.disk, num(m.diskPercent), "%", "\(strings.free) \(num(m.diskFree / 1e9))G", 30,
-             .meter(m.diskPercent, warn: 85, crit: 95, caption: "I/O \(num(io, io >= 10 ? 0 : 1))M")),
+             .meter(m.diskPercent, warn: 85, crit: 95, caption: "")),
             (strings.download, down.0, down.1, "", 18, .spark(.down, blue, top: net)),  // down and up share one scale
             (strings.upload, up.0, up.1, "", 18, .spark(.up, orange, top: net)),
         ]
@@ -145,11 +145,8 @@ enum Dashboard {
                         m.history[series] ?? [], color, top: top, axis: track)
             case let .meter(percent, warn, crit, caption):
                 let p = percent ?? 0, color = level(p, warn, crit)
-                let y1 = tall ? bottom : bottom - 1, y0 = y1 - (tall ? 8 : 5)
-                c.text(caption, Double(gx1), tall ? base : y0 - 5, ink2, right: true)
-                c.fill(Rect(x0: gx0, y0: y0, x1: gx1, y1: y1), track, radius: 2)
-                let w = Int((Double(gx1 - gx0) * min(p, 100) / 100).rounded())
-                if p > 0 { c.fill(Rect(x0: gx0, y0: y0, x1: gx0 + max(3, w), y1: y1), color, radius: 2) }
+                if tall { c.text(caption, Double(gx1), base, ink2, right: true) }
+                c.cells(Rect(x0: gx0, y0: tall ? r.y0 + 53 : r.y0 + 21, x1: gx1, y1: bottom), p / 100, color, track)
                 if p >= warn { c.warningSign(x + 4 + Canvas.textWidth(t.label, 12, .semibold), r.y0 + 15, color) }
             }
         }

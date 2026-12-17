@@ -41,6 +41,15 @@ const text = (s, x, y, c = C.ink2, px = 12, w = 400, right = false) => {
 };
 const level = (v, warn, crit) => v >= crit ? C.crit : v >= warn ? C.warn : C.blue;
 const rate = v => v >= 999500 ? [(v / 1e6).toFixed(1), 'MB/s'] : [(v / 1e3).toFixed(0), 'KB/s'];
+// A fill level as a grid of cells, lit bottom to top and left to right in ten columns
+function cells(x, y, w, h, v, c) {
+  const cw = (w + 2) / 10, rows = Math.max(1, Math.trunc((h + 2) / cw)), ch = (h + 2) / rows, n = 10 * rows;
+  const lit = v > 0 ? Math.max(1, Math.round(Math.min(v, 1) * n)) : 0;
+  for (let i = 0; i < n; i++) {
+    const col = Math.trunc(i / rows), row = rows - 1 - i % rows, a = x + Math.round(col * cw), t = y + Math.round(row * ch);
+    box(a, t, x + Math.round((col + 1) * cw) - 2 - a, y + Math.round((row + 1) * ch) - 2 - t, i < lit ? c : C.track, 1);
+  }
+}
 function spark(x, y, w, h, v, c, top) {
   top = top || Math.max(...v, 1);
   const p = v.map((n, i) => [x + (i + 60 - v.length) / 59 * w, y + h - 2 - Math.min(n / top, 1) * (h - 4)]);
@@ -85,7 +94,7 @@ function draw() {
   const net = Math.max(...series.down, ...series.up, 1e5), down = rate(now('down')), up = rate(now('up'));
   const tiles = [
     ['GPU', now('gpu').toFixed(0), '%', `${l.temp - 5}°C`, ['gpu', C.blue, 100]], [T.power, now('power').toFixed(0), 'W', `${T.fan} ${l.fan}`, ['power', C.orange]],
-    [T.memory, '55', '%', '35/64G', [55, 80, 92, `${T.swap} 1.2G`]], [T.disk, '59', '%', `${T.free} 412G`, [59, 85, 95, 'I/O 12M']],
+    [T.memory, '55', '%', '35/64G', [55, 80, 92, `${T.swap} 1.2G`]], [T.disk, '59', '%', `${T.free} 412G`, [59, 85, 95, '']],
     [T.down, down[0], down[1], '', ['down', C.blue, net]], [T.upload, up[0], up[1], '', ['up', C.orange, net]]];
   tiles.forEach(([label, num, unit, note, g], i) => {
     const [x, y, w, h] = L.tiles[i], tall = h >= 72, big = i < 4, px = (big ? 30 : 18) + (tall ? 4 : 0);
@@ -94,9 +103,9 @@ function draw() {
     text(num, x + 8, base, C.ink, px, 700);
     text(unit, x + 10 + width(num, px, 700), base, C.ink2, big ? Math.trunc(px * 11 / 20) : 13, 700);  // big units tell % from W at a distance
     if (g.length === 4) {
-      const y1 = tall ? bottom : bottom - 1, H = tall ? 8 : 5;
-      text(g[3], x + w - 8, tall ? base : y1 - H - 5, C.ink2, 12, 400, true);
-      box(gx, y1 - H, gw, H, C.track, 2); box(gx, y1 - H, gw * g[0] / 100, H, level(g[0], g[1], g[2]), 2);
+      if (tall) text(g[3], x + w - 8, base, C.ink2, 12, 400, true);  // no room for the caption otherwise
+      const gy = tall ? y + 53 : y + 21;
+      cells(gx, gy, gw, bottom - gy, g[0] / 100, level(g[0], g[1], g[2]));
     } else {
       const gy = tall ? y + 53 : y + (note ? 20 : 9);
       spark(gx, gy, gw, bottom - gy, series[g[0]], g[1], g[2]);

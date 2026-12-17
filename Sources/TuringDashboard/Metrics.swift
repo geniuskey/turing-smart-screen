@@ -1,7 +1,6 @@
 // System metrics: macmon (CPU/GPU/temperature/power, no sudo), the kernel (disk/network) and ps (top app).
 import Darwin
 import Foundation
-import IOKit
 
 let historyLength = 60
 
@@ -24,7 +23,7 @@ struct SoC: Decodable {
 struct Sample {
     var soc: SoC?  // nil when sensor data is missing or stale
     var top: (name: String, percent: Double)?
-    var down = 0.0, up = 0.0, io = 0.0  // bytes/s
+    var down = 0.0, up = 0.0  // bytes/s
     var diskFree = 0.0, diskPercent = 0.0
     var uptime = 0
     var history: [Series: [Double?]] = [:]
@@ -59,7 +58,6 @@ final class Metrics {
         let now = Counters.now(), dt = max(now.time - previous.time, 1e-3)
         s.down = max(0, now.down - previous.down) / dt
         s.up = max(0, now.up - previous.up) / dt
-        s.io = max(0, now.disk - previous.disk) / dt
         previous = now
 
         var fs = statfs()
@@ -172,12 +170,11 @@ final class Metrics {
 func monotonic() -> Double { Double(clock_gettime_nsec_np(CLOCK_UPTIME_RAW)) / 1e9 }
 
 struct Counters {
-    var time = monotonic(), down = 0.0, up = 0.0, disk = 0.0
+    var time = monotonic(), down = 0.0, up = 0.0
 
     static func now() -> Counters {
         var c = Counters()
         readNetwork(&c)
-        readDisk(&c)
         return c
     }
 
@@ -202,19 +199,6 @@ struct Counters {
                 }
                 at += Int(head.ifm_msglen)
             }
-        }
-    }
-
-    private static func readDisk(_ c: inout Counters) {
-        var it: io_iterator_t = 0
-        guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOBlockStorageDriver"), &it) == KERN_SUCCESS
-        else { return }
-        defer { IOObjectRelease(it) }
-        while case let drive = IOIteratorNext(it), drive != 0 {
-            defer { IOObjectRelease(drive) }
-            let stats = IORegistryEntryCreateCFProperty(drive, "Statistics" as CFString, kCFAllocatorDefault, 0)?
-                .takeRetainedValue() as? [String: Any]
-            for key in ["Bytes (Read)", "Bytes (Write)"] { c.disk += (stats?[key] as? NSNumber)?.doubleValue ?? 0 }
         }
     }
 }
