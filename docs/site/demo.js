@@ -3,7 +3,7 @@ const ko = document.documentElement.lang === 'ko';
 const T = ko
   ? { up: '가동 3일 5시간', top: '최다', fan: '팬', power: '전력', memory: '메모리', swap: '스왑', disk: '디스크', free: '여유', down: '받기', upload: '보내기', ai: 'AI 사용%', h5: '5시간', week: '주간', pause: '일시 정지', play: '재생', n: v => v ? `${v}개` : '끔' }
   : { up: 'Up 3d 5h', top: 'Top', fan: 'Fan', power: 'Power', memory: 'Memory', swap: 'Swap', disk: 'Disk', free: 'Free', down: 'Down', upload: 'Up', ai: 'AI used %', h5: '5h', week: 'Week', pause: 'Pause', play: 'Play', n: v => v ? String(v) : 'Off' };
-const C = { bg: '#0d0d0d', card: '#191919', track: '#383838', ink: '#efefef', ink2: '#9c9c9c', blue: '#338ced', orange: '#e76624', aqua: '#00a888', warn: '#fbb315', crit: '#dc3c3d', claude: '#d97757', codex: '#2fb59a' };
+const C = { bg: '#0d0d0d', card: '#191919', track: '#383838', ink: '#efefef', ink2: '#bbbbbb', blue: '#338ced', orange: '#e76624', aqua: '#00a888', warn: '#fbb315', crit: '#dc3c3d', claude: '#d97757', codex: '#2fb59a' };
 const FONT = '"Apple SD Gothic Neo", Archivo, "Malgun Gothic", sans-serif';
 const LOADS = { idle: { cpu: 9, gpu: 5, power: 14, temp: 39, fan: 1000, app: 'WindowServer', share: 3 }, work: { cpu: 38, gpu: 24, power: 42, temp: 52, fan: 1200, app: 'Xcode', share: 21 }, busy: { cpu: 86, gpu: 71, power: 118, temp: 84, fan: 2300, app: 'Blender', share: 74 } };
 const USE = [[12, 34], [48, 61], [5, 18], [83, 72], [0, 100], [27, 45], [64, 88], [36, 9]];

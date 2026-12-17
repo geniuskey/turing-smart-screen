@@ -7,7 +7,7 @@ enum Dashboard {
     static var strings = Strings.named(nil)
 
     private static let background = rgb(0x0D0D0D), card = rgb(0x191919), track = rgb(0x383838)
-    private static let ink = rgb(0xEFEFEF), ink2 = rgb(0x9C9C9C), white = rgb(0xFFFFFF)
+    private static let ink = rgb(0xEFEFEF), ink2 = rgb(0xBBBBBB), white = rgb(0xFFFFFF)
     private static let blue = rgb(0x338CED), orange = rgb(0xE76624), aqua = rgb(0x00A888)
     private static let warning = rgb(0xFBB315), critical = rgb(0xDC3C3D)
     private static let providers = ["claude": rgb(0xD97757), "codex": rgb(0x2FB59A)], otherProvider = rgb(0x9887EF)
