@@ -70,7 +70,7 @@ function draw() {
     text(v, x + 8, base, C.ink, px, 700);
     const ux = x + 10 + width(v, px, 700);
     let upx = Math.trunc(px / 2); while (upx > 13 && ux + width('%', upx, 700) > x + 96) upx--;  // "100" leaves less room
-    text('%', ux, base, C.blue, upx, 700);
+    text('%', ux, base, C.ink2, upx, 700);
     for (let i = 0; i < 16; i++) {
       const a = x + 100 + Math.round(i * 203 / 16), b = x + 100 + Math.round((i + 1) * 203 / 16) - 3, H = end - y - 8;
       const c = Math.min(1, Math.max(0.04, now('cpu') / 100 * (i < 4 ? 1.3 : 0.9) + 0.18 * Math.sin(tick * 0.7 + i * 2.1)));
@@ -92,8 +92,7 @@ function draw() {
     const gx = x + (tall ? 8 : 78), gw = x + w - 8 - gx, bottom = y + h - (tall ? 9 : 6), base = tall ? y + 46 : y + h - (big ? 6 : 10);
     text(label, x + 8, y + 15, C.ink2, 12, 600); text(note, x + w - 8, y + 15, C.ink2, 12, 400, true);
     text(num, x + 8, base, C.ink, px, 700);
-    const accent = g.length === 4 ? level(g[0], g[1], g[2]) : g[1];  // big, coloured units tell % from W at a distance
-    text(unit, x + 10 + width(num, px, 700), base, accent, big ? Math.trunc(px * 11 / 20) : 13, 700);
+    text(unit, x + 10 + width(num, px, 700), base, C.ink2, big ? Math.trunc(px * 11 / 20) : 13, 700);  // big units tell % from W at a distance
     if (g.length === 4) {
       const y1 = tall ? bottom : bottom - 1, H = tall ? 8 : 5;
       text(g[3], x + w - 8, tall ? base : y1 - H - 5, C.ink2, 12, 400, true);
