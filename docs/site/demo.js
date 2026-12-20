@@ -3,10 +3,10 @@ const ko = document.documentElement.lang === 'ko';
 const T = ko
   ? { up: '가동 3일 5시간', top: '최다', fan: '팬', power: '전력', memory: '메모리', swap: '스왑', disk: '디스크', free: '여유', down: '받기', upload: '보내기', ai: 'AI 사용%', h5: '5시간', week: '주간', pause: '일시 정지', play: '재생', n: v => v ? `${v}개` : '끔' }
   : { up: 'Up 3d 5h', top: 'Top', fan: 'Fan', power: 'Power', memory: 'Memory', swap: 'Swap', disk: 'Disk', free: 'Free', down: 'Down', upload: 'Up', ai: 'AI used %', h5: '5h', week: 'Week', pause: 'Pause', play: 'Play', n: v => v ? String(v) : 'Off' };
-const C = { bg: '#0d0d0d', card: '#191919', track: '#383838', ink: '#efefef', ink2: '#bbbbbb', blue: '#338ced', orange: '#e76624', aqua: '#00a888', warn: '#fbb315', crit: '#dc3c3d', claude: '#d97757', codex: '#2fb59a' };
+const C = { bg: '#0d0d0d', card: '#191919', track: '#383838', ink: '#efefef', ink2: '#bbbbbb', blue: '#338ced', orange: '#e76624', aqua: '#00a888', warn: '#fbb315', crit: '#dc3c3d', unusable: '#3d1717', best: '#123d24', claude: '#d97757', codex: '#2fb59a' };
 const FONT = '"Apple SD Gothic Neo", Archivo, "Malgun Gothic", sans-serif';
 const LOADS = { idle: { cpu: 9, gpu: 5, power: 14, temp: 39, fan: 1000, app: 'WindowServer', share: 3 }, work: { cpu: 38, gpu: 24, power: 42, temp: 52, fan: 1200, app: 'Xcode', share: 21 }, busy: { cpu: 86, gpu: 71, power: 118, temp: 84, fan: 2300, app: 'Blender', share: 74 } };
-const USE = [[12, 34], [48, 61], [5, 18], [83, 72], [0, 100], [27, 45], [64, 88], [36, 9]];
+const USE = [[12, 34], [48, 61], [5, 18], [100, 72], [0, 100], [27, 45], [64, 88], [36, 9]];
 
 const canvas = document.getElementById('screen'), ctx = canvas.getContext('2d');
 const range = document.getElementById('accounts'), out = document.getElementById('accounts-value');
@@ -116,7 +116,11 @@ function draw() {
     const y = L.heading[1] + 15;
     text(T.ai, 14, y, C.ink2, 12, 600); text('09:37', 170, y);
     L.cards.slice(0, 2).forEach(([x]) => { text(T.h5, x + 92, y, C.ink2, 12, 400, true); text(T.week, x + 144, y, C.ink2, 12, 400, true); });
-    L.cards.forEach(([x, y, , h], i) => {
+    // Red: out of use; green: the most room in its tighter window, the one to use next
+    const room = L.cards.map((_, i) => USE[i % 8].includes(100) ? Infinity : Math.max(...USE[i % 8]));
+    const best = n > 1 && Math.min(...room) < Infinity ? room.indexOf(Math.min(...room)) : -1;
+    L.cards.forEach(([x, y, w, h], i) => {
+      if (USE[i % 8].includes(100)) box(x, y, w, h, C.unusable, 6); else if (i === best) box(x, y, w, h, C.best, 6);
       const [px, cap, gap, bar] = h >= 28 ? [19, 14, h >= 40 ? 6 : 5, 6] : [15, 11, 3, 4], b = y + Math.trunc((h - cap - gap - bar + 1) / 2) + cap;
       const claude = n === 2 ? i === 0 : i % 4 < 2, use = USE[i % 8], c = use.includes(100) ? C.ink2 : C.ink;
       box(x + 8, b - cap, 3, cap, claude ? C.claude : C.codex);

@@ -79,6 +79,7 @@ This app doesn't handle logins or collect usage. Every 30 seconds it reads `usag
 - Cards turn gray when `stale` is `true`, when `updated_at` is missing or over 30 minutes old, or when the service can't be reached.
 - Bars turn yellow at 80% and red at 95%.
 - `reset` (optional, ISO 8601) is when the window starts over. A white mark on the bar shows how much of the window has passed: use left of the mark is on pace.
+- A card turns red when either window is used up, and the account with the most room in its tighter window turns green: that is the one to use next.
 
 ## Manage
 
