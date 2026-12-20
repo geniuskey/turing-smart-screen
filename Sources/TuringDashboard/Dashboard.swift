@@ -10,7 +10,7 @@ enum Dashboard {
     private static let ink = rgb(0xEFEFEF), ink2 = rgb(0xBBBBBB), white = rgb(0xFFFFFF)
     private static let blue = rgb(0x338CED), orange = rgb(0xE76624), aqua = rgb(0x00A888)
     private static let warning = rgb(0xFBB315), critical = rgb(0xDC3C3D)
-    private static let unusableCard = rgb(0x3D1717), bestCard = rgb(0x123D24)  // AI cards: out of use / most room
+    private static let unusableCard = rgb(0x7A2626), bestCard = rgb(0x123D24)  // AI cards: out of use / most room
     private static let providers = ["claude": rgb(0xD97757), "codex": rgb(0x2FB59A)], otherProvider = rgb(0x9887EF)
 
     private static let calendar = Calendar(identifier: .gregorian)
@@ -166,14 +166,17 @@ enum Dashboard {
             for (name, _, _, _, _, x1) in columns { c.text(name, Double(card.x0 + x1), base, ink2, right: true) }
         }
 
-        // The account with the most room in its tighter window, so it is the obvious one to use next
+        // Per provider, the account with the most room in its tighter window: the obvious one to use next.
+        // None when even that one is at the bars' warning level (80 %), as there is no real room left.
         func exhausted(_ a: Account) -> Bool { (a.fiveHour ?? 0) >= 100 || (a.weekly ?? 0) >= 100 }
-        let best = old || usage.accounts.count < 2 ? nil : usage.accounts
-            .filter { !$0.stale && !exhausted($0) && ($0.fiveHour != nil || $0.weekly != nil) }
-            .min { a, b in
-                let (ma, mb) = (max(a.fiveHour ?? 0, a.weekly ?? 0), max(b.fiveHour ?? 0, b.weekly ?? 0))
-                return ma != mb ? ma < mb : (a.weekly ?? 0) < (b.weekly ?? 0)
-            }?.id
+        let best: Set<String> = old || usage.accounts.count < 2 ? [] : Set(Dictionary(grouping: usage.accounts
+            .filter { !$0.stale && ($0.fiveHour != nil || $0.weekly != nil) && max($0.fiveHour ?? 0, $0.weekly ?? 0) < 80 }, by: \.provider)
+            .values.compactMap { group in
+                group.min { a, b in
+                    let (ma, mb) = (max(a.fiveHour ?? 0, a.weekly ?? 0), max(b.fiveHour ?? 0, b.weekly ?? 0))
+                    return ma != mb ? ma < mb : (a.weekly ?? 0) < (b.weekly ?? 0)
+                }?.id
+            })
 
         for (a, r) in zip(usage.accounts, cards) {
             let h = r.y1 - r.y0
@@ -181,7 +184,7 @@ enum Dashboard {
             let stale = a.stale || old, y = r.y0 + (h - cap - gap - bar + 1) / 2 + cap
             let full = exhausted(a)
             let color = stale || full ? ink2 : ink  // unusable accounts recede
-            if !stale && full { c.fill(r, unusableCard, radius: 6) } else if a.id == best { c.fill(r, bestCard, radius: 6) }
+            if !stale && full { c.fill(r, unusableCard, radius: 6) } else if best.contains(a.id) { c.fill(r, bestCard, radius: 6) }
             c.fill(Rect(x0: r.x0 + 8, y0: y - cap, x1: r.x0 + 11, y1: y), stale ? ink2 : providers[a.provider] ?? otherProvider)
             let room = 31.0, labelPx = (12...px).last { Canvas.textWidth(a.label, $0, .semibold) <= room } ?? 12
             c.text(fit(a.label, labelPx, room, .semibold), Double(r.x0 + 15), y, labelPx, color, .semibold)
